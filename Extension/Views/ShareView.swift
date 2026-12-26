@@ -69,9 +69,6 @@ struct ShareView: View {
                 }
                 isPhotosAuthorizationComplete = true
             }
-            .onChange(of: navigator.debouncingSearchTerm) { _, _ in
-                navigator.debounceSearch()
-            }
             .onKeyPress(.escape) {
                 close()
                 return .handled
@@ -164,10 +161,7 @@ struct ShareView: View {
 
     func updateRecentAlbums(with albumNames: [String]) {
         guard !albumNames.isEmpty else { return }
-        var existingRecentAlbums: [String] = (try? JSONDecoder().decode(
-            [String].self,
-            from: recentAlbumsData
-        )) ?? []
+        var existingRecentAlbums = [String](recentAlbumsData: recentAlbumsData)
         for albumName in albumNames {
             existingRecentAlbums.removeAll(where: { $0 == albumName })
             existingRecentAlbums.append(albumName)

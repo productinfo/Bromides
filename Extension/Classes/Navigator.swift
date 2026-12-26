@@ -3,30 +3,7 @@ import Foundation
 import Observation
 
 @Observable
-class Navigator: @unchecked Sendable {
+class Navigator {
     var viewPath: [Collection] = []
-    var searchTerm: String = ""
-    var debouncingSearchTerm: String = ""
-
-    @ObservationIgnored var timer: Timer?
-
-    var isSearching: Bool {
-        return searchTerm.trimmingCharacters(in: .whitespaces) != ""
-    }
-
-    func debounceSearch() {
-        if debouncingSearchTerm.trimmingCharacters(in: .whitespaces) == "" {
-            timer?.invalidate()
-            searchTerm = ""
-        } else if debouncingSearchTerm == searchTerm {
-            return
-        } else {
-            timer?.invalidate()
-            timer = Timer.scheduledTimer(
-                withTimeInterval: 0.2, repeats: false
-            ) { _ in
-                self.searchTerm = self.debouncingSearchTerm
-            }
-        }
-    }
+    let search = CollectionSearch()
 }

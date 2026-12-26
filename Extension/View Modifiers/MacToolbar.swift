@@ -3,20 +3,17 @@ import SwiftUI
 
 struct MacToolbar: ViewModifier {
     @Binding var navigator: Navigator
+    @Bindable var search: CollectionSearch
 
     @AppStorage(wrappedValue: Data(), "RecentAlbums", store: defaults) var recentAlbumsData: Data
 
     var recentAlbums: [String] {
-        let recentAlbums: [String] = (try? JSONDecoder().decode(
-            [String].self,
-            from: recentAlbumsData
-        )) ?? []
-        return recentAlbums.reversed()
+        [String](recentAlbumsData: recentAlbumsData).reversed()
     }
 
     @FocusState.Binding var isSearchFieldFocused: Bool
 
-    var hasSearchBar: Bool
+    var showsRecentAlbums: Bool
 
     func body(content: Content) -> some View {
         content
@@ -38,37 +35,37 @@ struct MacToolbar: ViewModifier {
                         .glassEffect(.regular.interactive(), in: .circle)
                         Text(navigator.viewPath.last?.title ?? "")
                             .bold()
+                            .lineLimit(1)
                     } else {
                         Text("ViewTitle.SelectAnAlbum")
                             .bold()
                     }
                     Spacer()
-                    if hasSearchBar {
-                        TextField("Shared.AlbumOrFolderName", text: $navigator.debouncingSearchTerm)
-                            .textFieldStyle(.plain)
-                            .safeAreaInset(edge: .leading) {
-                                Image(systemName: "magnifyingglass")
-                                    .padding(.leading, 6.0)
-                                    .foregroundStyle(.secondary)
-                            }
-                            .padding(.horizontal, 6.0)
-                            .padding(.vertical, 8.0)
-                            .frame(width: 200.0)
-                            .focused($isSearchFieldFocused)
-                            .onTapGesture {
-                                isSearchFieldFocused = true
-                            }
-                            .textInputSuggestions {
-                                if navigator.debouncingSearchTerm.trimmingCharacters(in: .whitespaces) == "" {
-                                    ForEach(recentAlbums, id: \.self) { albumName in
-                                        Text(albumName)
-                                            .font(.body)
-                                            .textInputCompletion(albumName)
-                                    }
+                    TextField("Shared.AlbumOrFolderName", text: $search.debouncingSearchTerm)
+                        .textFieldStyle(.plain)
+                        .safeAreaInset(edge: .leading) {
+                            Image(systemName: "magnifyingglass")
+                                .padding(.leading, 6.0)
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(.horizontal, 6.0)
+                        .padding(.vertical, 8.0)
+                        .frame(width: 200.0)
+                        .focused($isSearchFieldFocused)
+                        .onTapGesture {
+                            isSearchFieldFocused = true
+                        }
+                        .textInputSuggestions {
+                            if showsRecentAlbums &&
+                                search.debouncingSearchTerm.trimmingCharacters(in: .whitespaces) == "" {
+                                ForEach(recentAlbums, id: \.self) { albumName in
+                                    Text(albumName)
+                                        .font(.body)
+                                        .textInputCompletion(albumName)
                                 }
                             }
-                            .glassEffect(.regular.interactive(), in: .capsule)
-                    }
+                        }
+                        .glassEffect(.regular.interactive(), in: .capsule)
                     Button(role: .cancel, action: close) {
                         Image(systemName: "xmark")
                             .resizable()
@@ -98,13 +95,15 @@ struct MacToolbar: ViewModifier {
 extension View {
     func toolbarForMac(
         navigator: Binding<Navigator>,
+        search: CollectionSearch,
         isSearchFieldFocused: FocusState<Bool>.Binding,
-        hasSearchBar: Bool = true
+        showsRecentAlbums: Bool
     ) -> some View {
         self.modifier(MacToolbar(
             navigator: navigator,
+            search: search,
             isSearchFieldFocused: isSearchFieldFocused,
-            hasSearchBar: hasSearchBar
+            showsRecentAlbums: showsRecentAlbums
         ))
     }
 }

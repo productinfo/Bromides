@@ -4,9 +4,7 @@ import Photos
 import SwiftUI
 
 struct CollectionView: View {
-    @Environment(\.horizontalSizeClass) var horizontalSizeClass
-    @Environment(\.verticalSizeClass) var verticalSizeClass
-    @Environment(Navigator.self) var navigator
+    @Environment(CollectionSearch.self) var search
 
     @AppStorage(wrappedValue: .grid, "DisplayMode", store: defaults) var displayMode: DisplayMode
     @AppStorage(wrappedValue: false, "AutoSelectSearch", store: defaults) var autoSelectFirstSearchResult: Bool
@@ -123,8 +121,8 @@ struct CollectionView: View {
         .onAppear {
             checkAndResetSelection()
         }
-        .onChange(of: navigator.searchTerm) { _, _ in
-            if navigator.isSearching {
+        .onChange(of: search.searchTerm) { _, _ in
+            if search.isSearching {
                 self.displayedCollection = .search
             } else {
                 self.displayedCollection = baseCollection
@@ -156,7 +154,7 @@ struct CollectionView: View {
         } else {
             if displayedCollection == .search {
                 collections = PhotosLibrary.albumsAndFolders(
-                    matching: navigator.searchTerm,
+                    matching: search.searchTerm,
                     in: searchScope == .currentFolder ? baseCollection : nil
                 )
                 if autoSelectFirstSearchResult {
