@@ -7,8 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		E4B68F092D997DFB00E02B68 /* Komponents in Frameworks */ = {isa = PBXBuildFile; productRef = E4B68F082D997DFB00E02B68 /* Komponents */; };
-		E4B68F0B2D997DFE00E02B68 /* Komponents in Frameworks */ = {isa = PBXBuildFile; productRef = E4B68F0A2D997DFE00E02B68 /* Komponents */; };
 		E4DAA9B72D904D2400BBF630 /* Save to Album.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E4DAA9A92D904D2300BBF630 /* Save to Album.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E4DB590E2D8E81D0009A20B2 /* Share with Bromides.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E4DB59042D8E81D0009A20B2 /* Share with Bromides.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E4DB59592D8FE629009A20B2 /* Komponents in Frameworks */ = {isa = PBXBuildFile; productRef = E4DB59582D8FE629009A20B2 /* Komponents */; };
@@ -111,7 +109,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				E4FDF1AB2DE2A32B008BF313 /* UniformTypeIdentifiers.framework in Frameworks */,
-				E4B68F0B2D997DFE00E02B68 /* Komponents in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -127,7 +124,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E4B68F092D997DFB00E02B68 /* Komponents in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -184,7 +180,6 @@
 			);
 			name = "Save to Album";
 			packageProductDependencies = (
-				E4B68F0A2D997DFE00E02B68 /* Komponents */,
 			);
 			productName = "Save to Album";
 			productReference = E4DAA9A92D904D2300BBF630 /* Save to Album.appex */;
@@ -236,7 +231,6 @@
 			);
 			name = "Share with Bromides";
 			packageProductDependencies = (
-				E4B68F082D997DFB00E02B68 /* Komponents */,
 			);
 			productName = "Save to Album";
 			productReference = E4DB59042D8E81D0009A20B2 /* Share with Bromides.appex */;
@@ -799,16 +793,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		E4B68F082D997DFB00E02B68 /* Komponents */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = E4DB59572D8FE5FB009A20B2 /* XCRemoteSwiftPackageReference "Komponents" */;
-			productName = Komponents;
-		};
-		E4B68F0A2D997DFE00E02B68 /* Komponents */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = E4DB59572D8FE5FB009A20B2 /* XCRemoteSwiftPackageReference "Komponents" */;
-			productName = Komponents;
-		};
 		E4DB59582D8FE629009A20B2 /* Komponents */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = E4DB59572D8FE5FB009A20B2 /* XCRemoteSwiftPackageReference "Komponents" */;

@@ -1,5 +1,4 @@
 
-import Komponents
 import SwiftUI
 
 extension ShareView {
@@ -24,7 +23,6 @@ extension ShareView {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .layoutPriority(0)
             }
         }
     }

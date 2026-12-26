@@ -1,5 +1,4 @@
 
-import Komponents
 import SwiftUI
 
 extension ShareView {

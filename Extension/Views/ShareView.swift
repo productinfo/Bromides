@@ -1,7 +1,5 @@
 
-import Komponents
 import Photos
-import SwiftData
 import SwiftUI
 
 struct ShareView: View {
