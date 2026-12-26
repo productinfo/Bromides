@@ -1,4 +1,5 @@
 
+import ImageIO
 import Photos
 #if os(macOS)
 import AppKit
@@ -196,10 +197,25 @@ class PhotosLibrary {
         }
     }
 
-    static func saveImage(data: Data) async -> Bool {
+    static func saveImage(data: Data, to albums: [PHAssetCollection]) async -> Bool {
         guard let image = XPImage(data: data) else { return false }
         do {
-            try await PHPhotoLibrary.shared().performChanges {
+            try await createAsset(in: albums) {
+                let options = PHAssetResourceCreationOptions()
+                if let source = CGImageSourceCreateWithData(data as CFData, nil) {
+                    options.uniformTypeIdentifier = CGImageSourceGetType(source) as String?
+                }
+                let request = PHAssetCreationRequest.forAsset()
+                request.addResource(with: .photo, data: data, options: options)
+                return request
+            }
+            return true
+        } catch {
+            debugPrint(error.localizedDescription)
+        }
+        // Photos rejects some formats that can still be decoded, so re-encode those.
+        do {
+            try await createAsset(in: albums) {
                 PHAssetChangeRequest.creationRequestForAsset(from: image)
             }
             return true
@@ -209,32 +225,18 @@ class PhotosLibrary {
         }
     }
 
-    static func saveImage(data: Data, to album: PHAssetCollection) async -> Bool {
-        return await saveImage(data: data, to: [album])
-    }
-
-    static func saveImage(data: Data, to albums: [PHAssetCollection]) async -> Bool {
-        guard let image = XPImage(data: data) else { return false }
-        do {
-            try await PHPhotoLibrary.shared().performChanges {
-                // Save a single copy of the image, then assign it to every album.
-                let imageRequest: PHAssetChangeRequest = PHAssetChangeRequest.creationRequestForAsset(from: image)
-                let placeholder: PHObjectPlaceholder? = imageRequest.placeholderForCreatedAsset
-                let enumeration: NSArray = [placeholder!]
-                for album in albums {
-                    let albumRequest = PHAssetCollectionChangeRequest(for: album)
-                    albumRequest!.addAssets(enumeration)
-                }
+    private static func createAsset(
+        in albums: [PHAssetCollection],
+        request makeRequest: @escaping @Sendable () -> PHAssetChangeRequest
+    ) async throws {
+        try await PHPhotoLibrary.shared().performChanges {
+            // Save a single copy of the image, then assign it to every album.
+            let placeholder: PHObjectPlaceholder? = makeRequest().placeholderForCreatedAsset
+            let enumeration: NSArray = [placeholder!]
+            for album in albums {
+                let albumRequest = PHAssetCollectionChangeRequest(for: album)
+                albumRequest!.addAssets(enumeration)
             }
-            return true
-        } catch {
-            debugPrint(error.localizedDescription)
-            return false
         }
-    }
-
-    enum PLError: Error {
-        case noPlaceholder
-        case noAlbumRequest
     }
 }

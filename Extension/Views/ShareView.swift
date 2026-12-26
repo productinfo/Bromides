@@ -126,19 +126,13 @@ struct ShareView: View {
             }
             let collectionsToSaveTo = selectedCollections
             Task {
-                var isPhotoSaved: Bool = true
-                if collectionsToSaveTo.isEmpty {
-                    isPhotoSaved = await PhotosLibrary.saveImage(data: imageData)
-                } else {
-                    if collectionsToSaveTo.count == 1, let collection = collectionsToSaveTo.first {
-                        withAnimation(.smooth.speed(2.0)) {
-                            savingAlbumName = collection.localizedTitle ??
-                                NSLocalizedString("Shared.Album", comment: "")
-                        }
+                if collectionsToSaveTo.count == 1, let collection = collectionsToSaveTo.first {
+                    withAnimation(.smooth.speed(2.0)) {
+                        savingAlbumName = collection.localizedTitle ??
+                            NSLocalizedString("Shared.Album", comment: "")
                     }
-                    // Save a single copy of the image and assign it to every selected album.
-                    isPhotoSaved = await PhotosLibrary.saveImage(data: imageData, to: collectionsToSaveTo)
                 }
+                let isPhotoSaved = await PhotosLibrary.saveImage(data: imageData, to: collectionsToSaveTo)
                 savingAlbumName = nil
                 if isPhotoSaved {
                     if saveRecentAlbums {
