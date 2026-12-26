@@ -19,6 +19,7 @@ struct CollectionView: View {
 
     @State var isCreatingAlbum: Bool = false
     @State var isCreatingFolder: Bool = false
+    @State var isCreationFailed: Bool = false
     @State var newCollectionName: String = ""
     @State var isSelectionPopoverPresented: Bool = false
 
@@ -149,6 +150,9 @@ struct CollectionView: View {
                 .disabled(newCollectionName == "")
             Button(role: .cancel, action: stopCreatingFolder)
         }
+        .alert("Error.CreateFailed", isPresented: $isCreationFailed) {
+            Button(role: .close, action: {})
+        }
     }
 
     func reloadCollections(animate: Bool = true) {
@@ -214,6 +218,8 @@ struct CollectionView: View {
         Task {
             if await PhotosLibrary.createAlbum(in: displayedCollection, named: newCollectionName) {
                 reloadCollections()
+            } else {
+                isCreationFailed = true
             }
             isCreatingAlbum = false
             newCollectionName = ""
@@ -234,6 +240,8 @@ struct CollectionView: View {
         Task {
             if await PhotosLibrary.createFolder(in: displayedCollection, named: newCollectionName) {
                 reloadCollections()
+            } else {
+                isCreationFailed = true
             }
             isCreatingFolder = false
             newCollectionName = ""
