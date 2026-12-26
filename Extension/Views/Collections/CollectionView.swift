@@ -15,6 +15,7 @@ struct CollectionView: View {
     var baseCollection: Collection?
     @State var displayedCollection: Collection?
     @State var collections: [Collection]?
+    @State var autoSelectedAlbum: PHAssetCollection?
 
     @State var isCreatingAlbum: Bool = false
     @State var isCreatingFolder: Bool = false
@@ -126,8 +127,12 @@ struct CollectionView: View {
                 self.displayedCollection = .search
             } else {
                 self.displayedCollection = baseCollection
+                autoSelectedAlbum = nil
             }
             reloadCollections()
+            if search.isSearching && autoSelectFirstSearchResult {
+                autoSelectFirstAlbum()
+            }
         }
         .onChange(of: collections) { _, _ in
             checkAndResetSelection()
@@ -157,24 +162,30 @@ struct CollectionView: View {
                     matching: search.searchTerm,
                     in: searchScope == .currentFolder ? baseCollection : nil
                 )
-                if autoSelectFirstSearchResult {
-                    // Folders cannot be saved to, so only the first album is auto selected
-                    let firstAlbum: PHAssetCollection? = (collections ?? [])
-                        .lazy
-                        .compactMap { collection -> PHAssetCollection? in
-                            if case .album(let album) = collection {
-                                return album as? PHAssetCollection
-                            }
-                            return nil
-                        }
-                        .first
-                    if let firstAlbum, !selectedCollections.isSelected(firstAlbum) {
-                        selectedCollections.toggle(firstAlbum, allowingMultiple: multipleAlbumSelection)
-                    }
-                }
             } else {
                 collections = PhotosLibrary.albumsAndFolders(in: displayedCollection)
             }
+        }
+    }
+
+    func autoSelectFirstAlbum() {
+        // Folders cannot be saved to, so only the first album is auto selected
+        let firstAlbum: PHAssetCollection? = (collections ?? [])
+            .lazy
+            .compactMap { collection -> PHAssetCollection? in
+                if case .album(let album) = collection {
+                    return album as? PHAssetCollection
+                }
+                return nil
+            }
+            .first
+        if let autoSelectedAlbum, autoSelectedAlbum.localIdentifier != firstAlbum?.localIdentifier {
+            selectedCollections.removeAll { $0.localIdentifier == autoSelectedAlbum.localIdentifier }
+            self.autoSelectedAlbum = nil
+        }
+        if let firstAlbum, !selectedCollections.isSelected(firstAlbum) {
+            selectedCollections.toggle(firstAlbum, allowingMultiple: multipleAlbumSelection)
+            autoSelectedAlbum = firstAlbum
         }
     }
 
