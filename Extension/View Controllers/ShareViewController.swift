@@ -1,5 +1,4 @@
 
-import SwiftData
 @preconcurrency import SwiftUI
 #if os(macOS)
 import AppKit
@@ -14,13 +13,14 @@ class ShareViewController: XPViewController {
         super.viewDidLoad()
 
         if let item = extensionContext?.inputItems.first as? NSExtensionItem {
-            guard let attachment = item.attachments?.first else { fatalError() }
-            let utType: UTType = utTypeOf(attachment)
+            let attachment = item.attachments?.first(where: { utTypeOf($0) != nil })
             setUpCloseObserver()
 
             Task { @MainActor in
-                // Load attachment as image
-                let file: Any? = try? await attachment.loadItem(forTypeIdentifier: utType.identifier)
+                var file: Any?
+                if let attachment, let utType = utTypeOf(attachment) {
+                    file = try? await attachment.loadItem(forTypeIdentifier: utType.identifier)
+                }
                 let loadedFile: (any Sendable)?
                 switch file {
                 case let url as URL: loadedFile = url
@@ -28,9 +28,7 @@ class ShareViewController: XPViewController {
                 case let data as Data: loadedFile = data
                 default: loadedFile = nil
                 }
-                guard let loadedFile else { fatalError() }
 
-                // Attach SwiftUI view to UIKit view
                 let shareViewController = XPHostingController(rootView: ShareView(items: [loadedFile]))
                 #if os(macOS)
                 self.view = shareViewController.view
@@ -68,20 +66,12 @@ class ShareViewController: XPViewController {
         #endif
     }
 
-    func utTypeOf(_ attachment: NSItemProvider) -> UTType {
-        var utType: UTType?
+    func utTypeOf(_ attachment: NSItemProvider) -> UTType? {
         if attachment.hasItemConformingToTypeIdentifier(UTType.image.identifier) {
-            utType = .image
-        } else if attachment.hasItemConformingToTypeIdentifier(UTType.png.identifier) {
-            utType = .png
-        } else if attachment.hasItemConformingToTypeIdentifier(UTType.jpeg.identifier) {
-            utType = .jpeg
+            return .image
         } else if attachment.hasItemConformingToTypeIdentifier(UTType.url.identifier) {
-            utType = .url
-        } else if attachment.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
-            utType = .fileURL
+            return .url
         }
-        guard let utType else { fatalError() }
-        return utType
+        return nil
     }
 }
