@@ -1,5 +1,3 @@
-
-import Komponents
 import SwiftUI
 
 struct MacOnboardingView: View {
@@ -43,24 +41,7 @@ struct MacOnboardingView: View {
             }
             Tab("Onboarding.Title", systemImage: "questionmark.circle") {
                 VStack(spacing: 16.0) {
-                    VStack(alignment: .center, spacing: 10.0) {
-                        Text("Onboarding.1.\(Image(systemName: "square.and.arrow.up"))")
-                            .multilineTextAlignment(.center)
-                        Image(systemName: "arrow.down")
-                            .font(.title2)
-                        Image(.onboardingIcon)
-                            .resizable()
-                            .frame(width: 64.0, height: 64.0)
-                            .clipShape(.rect(cornerRadius: 14.0))
-                            .shadow(radius: 2.0, y: 2.0)
-                        Text("Onboarding.2")
-                            .multilineTextAlignment(.center)
-                        Image(systemName: "arrow.down")
-                            .font(.title2)
-                        Text("Onboarding.3")
-                            .multilineTextAlignment(.center)
-                    }
-                    .frame(maxWidth: .infinity)
+                    HowToSteps()
                     ShareLink(
                         item: Image(xpImage: XPImage(resource: .sample)),
                         preview: SharePreview(

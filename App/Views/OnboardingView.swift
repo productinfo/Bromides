@@ -1,4 +1,4 @@
-
+#if os(iOS)
 import Komponents
 import SwiftUI
 
@@ -18,15 +18,11 @@ struct OnboardingView: View {
     var body: some View {
         NavigationStack {
             Group {
-                #if os(iOS)
                 if horizontalSizeClass == .regular {
                     regularLayout
                 } else {
                     compactLayout
                 }
-                #else
-                compactLayout
-                #endif
             }
             .navigationTitle("Bromides")
             .modifier(OnboardingShareBarModifier())
@@ -45,12 +41,9 @@ struct OnboardingView: View {
             settingsSections
             sourceCodeSection
         }
-        #if os(iOS)
         .listSectionSpacing(.compact)
-        #endif
     }
 
-    #if os(iOS)
     @ViewBuilder
     private var regularLayout: some View {
         if #available(iOS 27.1, *) {
@@ -85,28 +78,11 @@ struct OnboardingView: View {
             }
         }
     }
-    #endif
 
     @ViewBuilder
     private var onboardingSection: some View {
         Section {
-            VStack(alignment: .center, spacing: 10.0) {
-                Text("Onboarding.1.\(Image(systemName: "square.and.arrow.up"))")
-                    .multilineTextAlignment(.center)
-                Image(systemName: "arrow.down")
-                    .font(.title2)
-                Image(.onboardingIcon)
-                    .resizable()
-                    .frame(width: 64.0, height: 64.0)
-                    .shadow(radius: 2.0, y: 2.0)
-                Text("Onboarding.2")
-                    .multilineTextAlignment(.center)
-                Image(systemName: "arrow.down")
-                    .font(.title2)
-                Text("Onboarding.3")
-                    .multilineTextAlignment(.center)
-            }
-            .frame(maxWidth: .infinity)
+            HowToSteps()
         } header: {
             ListSectionHeader(text: "Onboarding.Title")
         }
@@ -174,24 +150,20 @@ struct OnboardingView: View {
 
 private struct OnboardingShareBarModifier: ViewModifier {
     func body(content: Content) -> some View {
-        #if os(iOS)
         if #available(iOS 27.1, *) {
             AdaptiveShareBarContainer {
                 content
             }
         } else {
             content.safeAreaInset(edge: .bottom, spacing: 0.0) {
-                bottomShareButton
+                BottomShareButton()
             }
         }
-        #else
-        content.safeAreaInset(edge: .bottom, spacing: 0.0) {
-            bottomShareButton
-        }
-        #endif
     }
+}
 
-    private var bottomShareButton: some View {
+private struct BottomShareButton: View {
+    var body: some View {
         ShareLink(
             item: Image(xpImage: XPImage(resource: .sample)),
             preview: SharePreview(
@@ -212,7 +184,6 @@ private struct OnboardingShareBarModifier: ViewModifier {
     }
 }
 
-#if os(iOS)
 @available(iOS 27.1, *)
 private struct AdaptiveShareBarContainer<Content: View>: View {
     @Environment(\.toolbarVerticalEdge) var toolbarVerticalEdge
@@ -240,29 +211,13 @@ private struct AdaptiveShareBarContainer<Content: View>: View {
         } else {
             content()
                 .safeAreaInset(edge: .bottom, spacing: 0.0) {
-                    ShareLink(
-                        item: Image(xpImage: XPImage(resource: .sample)),
-                        preview: SharePreview(
-                            "Shared.SamplePhoto",
-                            image: Image(xpImage: XPImage(resource: .sample))
-                        )
-                    ) {
-                        Label("Onboarding.Share", systemImage: "square.and.arrow.up")
-                            .padding(.horizontal, 16.0)
-                            .padding(.vertical, 8.0)
-                            .frame(maxWidth: .infinity)
-                            .bold()
-                    }
-                    .buttonStyle(.glassProminent)
-                    .clipShape(.capsule)
-                    .shadow(color: .black.opacity(0.3), radius: 4.0, y: 3.0)
-                    .padding()
+                    BottomShareButton()
                 }
         }
     }
 }
-#endif
 
 #Preview {
     OnboardingView()
 }
+#endif
