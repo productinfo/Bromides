@@ -48,11 +48,11 @@ struct CollectionView: View {
         Group {
             switch displayMode {
             case .grid:
-                CollectionGrid(collections, selection: $selectedCollections)
+                CollectionGrid(collections, mode: .grid, minimumWidth: 80.0, selection: $selectedCollections)
             case .list:
                 CollectionList(collections, selection: $selectedCollections)
             case .panels:
-                CollectionPanels(collections, selection: $selectedCollections)
+                CollectionGrid(collections, mode: .panels, minimumWidth: 150.0, selection: $selectedCollections)
             }
         }
         .overlay {
@@ -65,7 +65,6 @@ struct CollectionView: View {
                          NSLocalizedString("ViewTitle.SelectAnAlbum", comment: "") :
                             displayedCollection!.title)
         #if os(macOS)
-        // Show custom toolbar on macOS
         .safeAreaInset(edge: .bottom, spacing: 0.0) {
             VStack(alignment: .center, spacing: 8.0) {
                 if hasNewMenu || multipleAlbumSelection {
@@ -93,7 +92,6 @@ struct CollectionView: View {
             }
         }
         #else
-        // Use native toolbar on iOS
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

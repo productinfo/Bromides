@@ -114,6 +114,26 @@ struct ShareView: View {
         }
     }
 
+    @ViewBuilder
+    func browserContent() -> some View {
+        if isPhotoSaving {
+            savingProgressView()
+        } else if isPhotosAuthorizationComplete {
+            if isPhotosAuthorizationDenied {
+                noAccessView()
+            } else {
+                CollectionsStack($navigator, selection: $selectedCollections, saveAction: save)
+                    .matchedGeometryEffect(
+                        id: "@$_bromidesPrivateIdentifier_albumBrowser",
+                        in: namespace
+                    )
+                    .id("@$_bromidesPrivateIdentifier_albumBrowser")
+            }
+        } else {
+            ProgressView()
+        }
+    }
+
     func save() {
         if !isPhotoSaving, let imageData, !selectedCollections.isEmpty || noAlbumSelection {
             withAnimation(.smooth.speed(2.0)) {

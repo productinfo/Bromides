@@ -15,25 +15,9 @@ extension ShareView {
                 Divider()
                     .ignoresSafeArea(.all, edges: .horizontal)
                 ZStack(alignment: .center) {
-                    if isPhotoSaving {
-                        savingProgressView()
-                    } else if isPhotosAuthorizationComplete {
-                        if isPhotosAuthorizationDenied {
-                            noAccessView()
-                        } else {
-                            CollectionsStack($navigator, selection: $selectedCollections, saveAction: save)
-                                .matchedGeometryEffect(
-                                    id: "@$_bromidesPrivateIdentifier_albumBrowser",
-                                    in: namespace
-                                )
-                                .id("@$_bromidesPrivateIdentifier_albumBrowser")
-                        }
-                    } else {
-                        ProgressView()
-                    }
+                    browserContent()
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .layoutPriority(0)
             }
         }
     }

@@ -18,38 +18,30 @@ class PhotosLibrary {
 
     static func albumsAndFolders(in path: Collection? = nil) -> [Collection] {
         var items: [Collection] = []
-        let options: PHFetchOptions = PHFetchOptions()
-        options.sortDescriptors = [
-            NSSortDescriptor(key: "localizedTitle", ascending: true)
-        ]
         if let path {
-            // Get collections from selected collection
             switch path {
             case .folder(let collection):
                 if let collection = collection as? PHCollectionList {
-                    let collectionItems: PHFetchResult = PHCollection.fetchCollections(in: collection, options: options)
-                    collectionItems.enumerateObjects { (collection, _, _ ) in
-                        if collection.canContainAssets {
-                            items.append(.album(collection: collection))
-                        } else if collection.canContainCollections {
-                            items.append(.folder(collection: collection))
-                        }
-                    }
+                    items = albumsAndFolders(from: PHCollection.fetchCollections(in: collection, options: nil))
                 }
             default: break
             }
         } else {
-            // Get top level collections
-            let topLevelItems: PHFetchResult = PHAssetCollection.fetchTopLevelUserCollections(with: options)
-            topLevelItems.enumerateObjects { (collection, _, _) in
-                if collection.canContainAssets {
-                    items.append(.album(collection: collection))
-                } else if collection.canContainCollections {
-                    items.append(.folder(collection: collection))
-                }
-            }
+            items = albumsAndFolders(from: PHAssetCollection.fetchTopLevelUserCollections(with: nil))
         }
         items.sort(by: { $0.title.localizedStandardCompare($1.title) == .orderedAscending })
+        return items
+    }
+
+    private static func albumsAndFolders(from fetchResult: PHFetchResult<PHCollection>) -> [Collection] {
+        var items: [Collection] = []
+        fetchResult.enumerateObjects { (collection, _, _) in
+            if collection.canContainAssets {
+                items.append(.album(collection: collection))
+            } else if collection.canContainCollections {
+                items.append(.folder(collection: collection))
+            }
+        }
         return items
     }
 
@@ -63,18 +55,14 @@ class PhotosLibrary {
         if let path, case .folder(let collection) = path, let folder = collection as? PHCollectionList {
             candidates = albumsAndFoldersRecursively(in: folder)
         } else {
-            let options: PHFetchOptions = PHFetchOptions()
-            options.sortDescriptors = [
-                NSSortDescriptor(key: "localizedTitle", ascending: true)
-            ]
             let albums: PHFetchResult = PHAssetCollection.fetchAssetCollections(
-                with: .album, subtype: .any, options: options
+                with: .album, subtype: .any, options: nil
             )
             albums.enumerateObjects { (collection, _, _) in
                 candidates.append(.album(collection: collection))
             }
             let folders: PHFetchResult = PHCollectionList.fetchCollectionLists(
-                with: .folder, subtype: .any, options: options
+                with: .folder, subtype: .any, options: nil
             )
             folders.enumerateObjects { (collection, _, _) in
                 candidates.append(.folder(collection: collection))
@@ -96,15 +84,7 @@ class PhotosLibrary {
     }
 
     static func albumsAndFoldersRecursively(in folder: PHCollectionList) -> [Collection] {
-        var items: [Collection] = []
-        let collectionItems: PHFetchResult = PHCollection.fetchCollections(in: folder, options: nil)
-        collectionItems.enumerateObjects { (collection, _, _) in
-            if collection.canContainAssets {
-                items.append(.album(collection: collection))
-            } else if collection.canContainCollections {
-                items.append(.folder(collection: collection))
-            }
-        }
+        var items = albumsAndFolders(from: PHCollection.fetchCollections(in: folder, options: nil))
         for item in items {
             if case .folder(let collection) = item, let childFolder = collection as? PHCollectionList {
                 items.append(contentsOf: albumsAndFoldersRecursively(in: childFolder))
@@ -118,20 +98,7 @@ class PhotosLibrary {
             try await PHPhotoLibrary.shared().performChanges {
                 let newAlbumRequest: PHAssetCollectionChangeRequest = PHAssetCollectionChangeRequest
                     .creationRequestForAssetCollection(withTitle: name)
-                if let path {
-                    let placeholder: PHObjectPlaceholder? = newAlbumRequest.placeholderForCreatedAssetCollection
-                    switch path {
-                    case .folder(let collection):
-                        if let collection = collection as? PHCollectionList {
-                            let albumRequest = PHCollectionListChangeRequest(for: collection)
-                            let enumeration: NSArray = [placeholder!]
-                            albumRequest?.addChildCollections(enumeration)
-                        } else {
-                            debugPrint(collection.self)
-                        }
-                    default: break
-                    }
-                }
+                add(newAlbumRequest.placeholderForCreatedAssetCollection, to: path)
             }
             return true
         } catch {
@@ -145,20 +112,7 @@ class PhotosLibrary {
             try await PHPhotoLibrary.shared().performChanges {
                 let newFolderRequest: PHCollectionListChangeRequest = PHCollectionListChangeRequest
                     .creationRequestForCollectionList(withTitle: name)
-                if let path {
-                    let placeholder: PHObjectPlaceholder? = newFolderRequest.placeholderForCreatedCollectionList
-                    switch path {
-                    case .folder(let collection):
-                        if let collection = collection as? PHCollectionList {
-                            let albumRequest = PHCollectionListChangeRequest(for: collection)
-                            let enumeration: NSArray = [placeholder!]
-                            albumRequest?.addChildCollections(enumeration)
-                        } else {
-                            debugPrint(collection.self)
-                        }
-                    default: break
-                    }
-                }
+                add(newFolderRequest.placeholderForCreatedCollectionList, to: path)
             }
             return true
         } catch {
@@ -167,17 +121,14 @@ class PhotosLibrary {
         }
     }
 
-    static func images(in album: PHAssetCollection) -> [PHAsset] {
-        var photos: [PHAsset] = []
-        let assets = PHAsset.fetchAssets(in: album, options: nil)
-        assets.enumerateObjects { (asset, _, _) in
-            photos.append(asset)
-        }
-        return photos
+    private static func add(_ placeholder: PHObjectPlaceholder?, to path: Collection?) {
+        guard let placeholder, case .folder(let collection) = path,
+              let folder = collection as? PHCollectionList else { return }
+        PHCollectionListChangeRequest(for: folder)?.addChildCollections([placeholder] as NSArray)
     }
 
     static func thumbnail(in album: PHAssetCollection) -> PHAsset? {
-        return images(in: album).first
+        return PHAsset.fetchAssets(in: album, options: nil).firstObject
     }
 
     static func image(from asset: PHAsset, completion: @escaping (XPImage?) -> Void) {

@@ -1,10 +1,5 @@
 
 import SwiftUI
-#if os(macOS)
-import Cocoa
-#else
-import UIKit
-#endif
 
 struct ImagePreview: View {
     var image: XPImage

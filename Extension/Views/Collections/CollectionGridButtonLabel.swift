@@ -42,7 +42,6 @@ struct CollectionButtonLabel: View {
                         .shadow(radius: 2.0, y: 1.5)
                     Text(collection.title)
                         .font(.body)
-                        .layoutPriority(0)
                 }
             case .panels:
                 HStack(alignment: .center, spacing: 10.0) {
@@ -57,7 +56,6 @@ struct CollectionButtonLabel: View {
                         .clipShape(.rect)
                     Text(collection.title)
                         .font(.subheadline)
-                        .layoutPriority(0)
                 }
                 .frame(maxWidth: .infinity, minHeight: 46.0, maxHeight: 46.0, alignment: .leading)
                 .background(Material.ultraThin)

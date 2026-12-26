@@ -4,22 +4,28 @@ import SwiftUI
 
 struct CollectionGrid: View {
     var collections: [Collection]?
+    var mode: DisplayMode
+    var minimumWidth: CGFloat
     @Binding var selectedCollections: [PHAssetCollection]
 
     @AppStorage(wrappedValue: false, "MultipleAlbumSelection", store: defaults) var multipleAlbumSelection: Bool
 
     init(
         _ collections: [Collection]?,
+        mode: DisplayMode,
+        minimumWidth: CGFloat,
         selection selectedCollections: Binding<[PHAssetCollection]>
     ) {
         self.collections = collections
+        self.mode = mode
+        self.minimumWidth = minimumWidth
         self._selectedCollections = selectedCollections
     }
 
     var body: some View {
         ScrollView {
             LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: 80.0), spacing: 10.0)],
+                columns: [GridItem(.adaptive(minimum: minimumWidth), spacing: 10.0)],
                 spacing: 10.0
             ) {
                 ForEach(collections ?? []) { collection in
@@ -34,7 +40,7 @@ struct CollectionGrid: View {
                         } label: {
                             CollectionButtonLabel(
                                 collection: collection,
-                                mode: .grid,
+                                mode: mode,
                                 isSelected: { selectedCollections.isSelected(album) }
                             )
                         }
@@ -43,7 +49,7 @@ struct CollectionGrid: View {
                         NavigationLink(value: collection) {
                             CollectionButtonLabel(
                                 collection: collection,
-                                mode: .grid
+                                mode: mode
                             )
                         }
                         .buttonStyle(.plain)
